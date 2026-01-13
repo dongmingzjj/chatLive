@@ -1,5 +1,6 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-moon-white to-white dark:from-dark-primary dark:to-dark-bg transition-colors duration-500">
+  <div
+    class="min-h-screen bg-gradient-to-br from-moon-white to-white dark:from-dark-primary dark:to-dark-bg transition-colors duration-500">
     <LayoutHeader />
 
     <main class="container mx-auto px-4 py-8">
@@ -55,7 +56,8 @@
                 </div>
                 <div class="bg-gray-100 dark:bg-dark-tertiary p-4 rounded-xl text-center">
                   <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">实名认证</div>
-                  <div class="text-lg font-bold" :class="user.verification.isVerified ? 'text-success' : 'text-gray-500'">
+                  <div class="text-lg font-bold"
+                    :class="user.verification.isVerified ? 'text-success' : 'text-gray-500'">
                     {{ user.verification.isVerified ? '已认证' : '未认证' }}
                   </div>
                 </div>
@@ -82,10 +84,7 @@
             <!-- Login -->
             <div v-if="!user" class="mb-6">
               <h3 class="font-semibold text-gray-800 dark:text-white mb-3">快速登录</h3>
-              <button
-                @click="quickLogin"
-                class="btn-primary px-6 py-3"
-              >
+              <button @click="quickLogin" class="btn-primary px-6 py-3">
                 一键登录（模拟用户）
               </button>
             </div>
@@ -94,37 +93,28 @@
             <div v-if="user" class="mb-6">
               <h3 class="font-semibold text-gray-800 dark:text-white mb-3">切换会员等级</h3>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <button
-                  @click="switchLevel('free')"
-                  :class="[
-                    'px-4 py-3 rounded-xl font-medium transition-all duration-300',
-                    user.membership.level === 'free'
-                      ? 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white ring-2 ring-gray-400'
-                      : 'bg-gray-100 dark:bg-dark-tertiary text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  ]"
-                >
+                <button @click="switchLevel('free')" :class="[
+                  'px-4 py-3 rounded-xl font-medium transition-all duration-300',
+                  user.membership.level === 'free'
+                    ? 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white ring-2 ring-gray-400'
+                    : 'bg-gray-100 dark:bg-dark-tertiary text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                ]">
                   免费版
                 </button>
-                <button
-                  @click="switchLevel('pro')"
-                  :class="[
-                    'px-4 py-3 rounded-xl font-medium transition-all duration-300',
-                    user.membership.level === 'pro'
-                      ? 'bg-primary text-white ring-2 ring-primary-dark'
-                      : 'bg-primary/10 text-primary hover:bg-primary/20'
-                  ]"
-                >
+                <button @click="switchLevel('pro')" :class="[
+                  'px-4 py-3 rounded-xl font-medium transition-all duration-300',
+                  user.membership.level === 'pro'
+                    ? 'bg-primary text-white ring-2 ring-primary-dark'
+                    : 'bg-primary/10 text-primary hover:bg-primary/20'
+                ]">
                   专业版
                 </button>
-                <button
-                  @click="switchLevel('enterprise')"
-                  :class="[
-                    'px-4 py-3 rounded-xl font-medium transition-all duration-300',
-                    user.membership.level === 'enterprise'
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white ring-2 ring-purple-600'
-                      : 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/40'
-                  ]"
-                >
+                <button @click="switchLevel('enterprise')" :class="[
+                  'px-4 py-3 rounded-xl font-medium transition-all duration-300',
+                  user.membership.level === 'enterprise'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white ring-2 ring-purple-600'
+                    : 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-900/40'
+                ]">
                   企业版
                 </button>
               </div>
@@ -134,26 +124,20 @@
             <div v-if="user" class="mb-6">
               <h3 class="font-semibold text-gray-800 dark:text-white mb-3">实名认证</h3>
               <div class="flex gap-4">
-                <button
-                  @click="handleToggleVerification(false)"
-                  :class="[
-                    'px-4 py-3 rounded-xl font-medium transition-all duration-300',
-                    !user.verification.isVerified
-                      ? 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white ring-2 ring-gray-400'
-                      : 'bg-gray-100 dark:bg-dark-tertiary text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  ]"
-                >
+                <button @click="handleToggleVerification(false)" :class="[
+                  'px-4 py-3 rounded-xl font-medium transition-all duration-300',
+                  !user.verification.isVerified
+                    ? 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white ring-2 ring-gray-400'
+                    : 'bg-gray-100 dark:bg-dark-tertiary text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                ]">
                   未认证
                 </button>
-                <button
-                  @click="handleToggleVerification(true)"
-                  :class="[
-                    'px-4 py-3 rounded-xl font-medium transition-all duration-300',
-                    user.verification.isVerified
-                      ? 'bg-success text-white ring-2 ring-success/50'
-                      : 'bg-success/10 text-success hover:bg-success/20'
-                  ]"
-                >
+                <button @click="handleToggleVerification(true)" :class="[
+                  'px-4 py-3 rounded-xl font-medium transition-all duration-300',
+                  user.verification.isVerified
+                    ? 'bg-success text-white ring-2 ring-success/50'
+                    : 'bg-success/10 text-success hover:bg-success/20'
+                ]">
                   已认证
                 </button>
               </div>
@@ -162,10 +146,7 @@
             <!-- Logout -->
             <div v-if="user">
               <h3 class="font-semibold text-gray-800 dark:text-white mb-3">账户操作</h3>
-              <button
-                @click="handleLogout"
-                class="btn-secondary px-6 py-3 text-error hover:bg-error/10"
-              >
+              <button @click="handleLogout" class="btn-secondary px-6 py-3 text-error hover:bg-error/10">
                 退出登录
               </button>
             </div>
@@ -176,7 +157,8 @@
         <AnimateOnMount :delay="300">
           <div v-if="user" class="card-base p-6">
             <h2 class="text-xl font-bold text-gray-800 dark:text-white mb-4">用户数据（JSON）</h2>
-            <pre class="bg-gray-50 dark:bg-dark-tertiary p-4 rounded-xl overflow-x-auto text-sm"><code>{{ JSON.stringify(user, null, 2) }}</code></pre>
+            <pre
+              class="bg-gray-50 dark:bg-dark-tertiary p-4 rounded-xl overflow-x-auto text-sm"><code>{{ JSON.stringify(user, null, 2) }}</code></pre>
           </div>
         </AnimateOnMount>
       </div>
