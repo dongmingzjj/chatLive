@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-50 bg-white/80 dark:bg-dark-primary/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
+  <header class="sticky top-0 z-50 bg-gradient-to-b from-moon-light to-moon-white dark:from-dark-bg dark:to-dark-primary border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
     <div class="container mx-auto px-4">
       <nav class="flex items-center justify-between h-16">
         <!-- Logo -->

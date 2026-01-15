@@ -180,7 +180,7 @@ definePageMeta({
   }
 })
 
-const { user, isLoggedIn, switchMembershipLevel, toggleVerification, logout, membershipLevelLabel } = useAuth()
+const { user, isLoggedIn, switchMembershipLevel, toggleVerification, logout, membershipLevelLabel, login } = useAuth()
 const router = useRouter()
 
 // 格式化日期
@@ -203,24 +203,24 @@ const quickLogin = async () => {
     }
 
     await login(loginData)
-    alert('登录成功！')
+    toast.success('登录成功！')
     await router.push('/debug')
   } catch (error) {
     console.error('登录失败:', error)
-    alert('登录失败')
+    toast.error('登录失败')
   }
 }
 
 // 切换会员等级
 const switchLevel = (level: MembershipLevel) => {
   switchMembershipLevel(level)
-  alert(`已切换到${membershipLevelLabel.value}`)
+  toast.success(`已切换到${membershipLevelLabel.value}`)
 }
 
 // 切换认证状态
 const handleToggleVerification = (isVerified: boolean) => {
   toggleVerification(isVerified)
-  alert(`已${isVerified ? '开启' : '关闭'}实名认证`)
+  toast.success(`已${isVerified ? '开启' : '关闭'}实名认证`)
 }
 
 // 退出登录
@@ -228,11 +228,11 @@ const handleLogout = async () => {
   if (confirm('确定要退出登录吗？这将清空所有本地存储数据。')) {
     try {
       await logout()
-      alert('已退出登录')
+      toast.success('已退出登录')
       await router.push('/')
     } catch (error) {
       console.error('退出登录失败:', error)
-      alert('退出登录失败')
+      toast.error('退出登录失败')
     }
   }
 }

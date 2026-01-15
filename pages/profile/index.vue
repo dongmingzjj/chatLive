@@ -126,6 +126,8 @@
 </template>
 
 <script setup lang="ts">
+import { toast } from '~/composables/useGlobalToast'
+
 // 添加认证中间件
 definePageMeta({
   middleware: 'auth'
@@ -141,7 +143,7 @@ const handleLogout = async () => {
       await router.push('/')
     } catch (error) {
       console.error('退出登录失败:', error)
-      alert('退出登录失败')
+      toast.error('退出登录失败')
     }
   }
 }

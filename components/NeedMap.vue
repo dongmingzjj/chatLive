@@ -1,7 +1,7 @@
 <template>
-  <div class="relative w-full h-[600px] md:h-[700px] lg:h-[800px] rounded-xl overflow-hidden">
+  <div class="relative w-full h-[600px] md:h-[700px] lg:h-[800px] rounded-xl overflow-hidden bg-gray-200 dark:bg-gray-800">
     <ClientOnly>
-      <div ref="mapContainer" class="w-full h-full"></div>
+      <div ref="mapContainer" class="w-full h-full min-h-[600px]"></div>
     </ClientOnly>
 
     <!-- 地图控制面板 -->
@@ -76,8 +76,8 @@
       </div>
     </div>
 
-    <!-- 需求列表侧边栏 -->
-    <div class="absolute bottom-4 left-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 max-w-sm max-h-80 overflow-y-auto">
+    <!-- 需求列表侧边栏 (仅在 view 模式显示) -->
+    <div v-if="mode === 'view'" class="absolute bottom-4 left-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 max-w-sm max-h-80 overflow-y-auto">
       <div class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">附近需求</div>
       <div class="space-y-2">
         <div
@@ -114,29 +114,21 @@ const isClient = ref(false)
 
 // 动态导入 Leaflet 相关模块
 let L: any = null
-let markerCluster: any = null
-
-onMounted(async () => {
-  isClient.value = true
-  if (process.client) {
-    const leaflet = await import('leaflet')
-    L = leaflet.default || leaflet
-    
-    await import('leaflet/dist/leaflet.css')
-    await import('leaflet.markercluster/dist/MarkerCluster.css')
-    await import('leaflet.markercluster/dist/MarkerCluster.Default.css')
-    
-    const cluster = await import('leaflet.markercluster')
-    markerCluster = cluster.default || cluster
-  }
-})
 
 interface Props {
   needs: Need[]
   filteredNeeds: Need[]
+  mode?: 'view' | 'select'
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  mode: 'view'
+})
+
+// 定义 emit
+const emit = defineEmits<{
+  'location-selected': [location: any]
+}>()
 
 const mapContainer = ref<HTMLElement | null>(null)
 const map = ref<L.Map | null>(null)
@@ -190,9 +182,9 @@ const fixLeafletIcons = () => {
       zoomControl: true,
     })
 
-    // 添加地图图层（使用 OpenStreetMap）
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    // 添加地图图层（使用高德地图瓦片）
+    L.tileLayer('https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+      attribution: '&copy; 高德地图',
       maxZoom: 19,
     }).addTo(map.value)
 
@@ -296,46 +288,47 @@ const createPopupContent = (need: Need) => {
     })
 
     // 根据是否使用聚合来添加标记
-    if (useCluster.value && newMarkers.length > 0 && markerCluster) {
-      markerClusterGroup.value = markerCluster.markerClusterGroup({      showCoverageOnHover: false,
-      zoomToBoundsOnClick: true,
-      spiderfyOnMaxZoom: true,
-      removeOutsideVisibleBounds: true,
-      animate: true,
-      animateAddingMarkers: true,
-      maxClusterRadius: 80,
-      spiderLegPolylineOptions: {
-        weight: 1.5,
-        color: '#3B82F6',
-        opacity: 0.5
-      },
-      iconCreateFunction: (cluster: any) => {
-        const count = cluster.getChildCount()
-        return L.divIcon({
-          className: 'custom-cluster-icon',
-          html: `
-            <div style="
-              background: linear-gradient(135deg, #3B82F6, #1E40AF);
-              width: ${Math.min(40 + Math.log(count) * 10, 80)}px;
-              height: ${Math.min(40 + Math.log(count) * 10, 80)}px;
-              border-radius: 50%;
-              border: 3px solid white;
-              box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              color: white;
-              font-weight: bold;
-              font-size: ${Math.min(12 + Math.log(count) * 2, 18)}px;
-            ">
-              ${count}
-            </div>
-          `,
-          iconSize: [50, 50],
-          iconAnchor: [25, 25],
-        })
-      }
-    })
+    if (useCluster.value && newMarkers.length > 0 && L.markerClusterGroup) {
+      markerClusterGroup.value = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+        spiderfyOnMaxZoom: true,
+        removeOutsideVisibleBounds: true,
+        animate: true,
+        animateAddingMarkers: true,
+        maxClusterRadius: 80,
+        spiderLegPolylineOptions: {
+          weight: 1.5,
+          color: '#3B82F6',
+          opacity: 0.5
+        },
+        iconCreateFunction: (cluster: any) => {
+          const count = cluster.getChildCount()
+          return L.divIcon({
+            className: 'custom-cluster-icon',
+            html: `
+              <div style="
+                background: linear-gradient(135deg, #3B82F6, #1E40AF);
+                width: ${Math.min(40 + Math.log(count) * 10, 80)}px;
+                height: ${Math.min(40 + Math.log(count) * 10, 80)}px;
+                border-radius: 50%;
+                border: 3px solid white;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                font-weight: bold;
+                font-size: ${Math.min(12 + Math.log(count) * 2, 18)}px;
+              ">
+                ${count}
+              </div>
+            `,
+            iconSize: [50, 50],
+            iconAnchor: [25, 25],
+          })
+        }
+      })
 
     newMarkers.forEach(marker => markerClusterGroup.value.addLayer(marker))
     map.value.addLayer(markerClusterGroup.value)
@@ -368,22 +361,62 @@ const fitBounds = () => {
 const locateUser = () => {
   if (!map.value) return
 
-  map.value.locate({ setView: true, maxZoom: 16 })
+  map.value.locate({
+    setView: true,
+    maxZoom: 16,
+    timeout: 10000, // 10秒超时
+    enableHighAccuracy: true,
+    maximumAge: 0
+  })
 
   map.value.once('locationfound', (e: any) => {
     const radius = e.accuracy / 2
 
-    L.marker(e.latlng)
+    L.marker(e.latlng, {
+      icon: L.divIcon({
+        className: 'user-location-marker',
+        html: `
+          <div style="
+            background: #EF4444;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+          ">
+            📍
+          </div>
+        `,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+      })
+    })
       .addTo(map.value!)
       .bindPopup('您在这里')
       .openPopup()
 
-    L.circle(e.latlng, radius)
+    L.circle(e.latlng, radius, {
+      color: '#EF4444',
+      fillColor: '#EF4444',
+      fillOpacity: 0.1
+    })
       .addTo(map.value!)
   })
 
   map.value.once('locationerror', (e: any) => {
-    alert('无法获取您的位置: ' + e.message)
+    let message = '无法获取您的位置'
+    if (e.code === 1) {
+      message = '请允许浏览器访问您的位置'
+    } else if (e.code === 2) {
+      message = '无法获取位置信息，请检查您的网络连接'
+    } else if (e.code === 3) {
+      message = '获取位置超时，请重试'
+    }
+    toast.error(message + ': ' + e.message)
   })
 }
 
@@ -435,15 +468,35 @@ watch(() => props.filteredNeeds, () => {
 }, { deep: true })
 
 // 组件挂载时初始化地图
-onMounted(() => {
-  // 等待 Leaflet 模块加载完成
-  watch(isClient, (newVal) => {
-    if (newVal) {
+onMounted(async () => {
+  console.log('NeedMap 组件已挂载')
+
+  // 动态导入 Leaflet 相关模块
+  if (process.client) {
+    try {
+      const leaflet = await import('leaflet')
+      L = leaflet.default || leaflet
+
+      await import('leaflet/dist/leaflet.css')
+      await import('leaflet.markercluster/dist/MarkerCluster.css')
+      await import('leaflet.markercluster/dist/MarkerCluster.Default.css')
+
+      // Leaflet MarkerCluster 会自动扩展 L 对象
+      await import('leaflet.markercluster')
+
+      console.log('Leaflet 模块已加载')
+
+      isClient.value = true
+
+      // 初始化地图
       nextTick(() => {
+        console.log('开始初始化地图')
         initMap()
       })
+    } catch (error) {
+      console.error('加载 Leaflet 模块失败:', error)
     }
-  }, { immediate: true })
+  }
 })
 
 // 组件卸载时清理
@@ -456,6 +509,13 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* 地图容器样式 */
+:deep(.leaflet-container) {
+  width: 100%;
+  height: 100%;
+  background: #e5e5e5;
+}
+
 /* 自定义弹窗样式 */
 :deep(.custom-popup .leaflet-popup-content-wrapper) {
   border-radius: 12px;

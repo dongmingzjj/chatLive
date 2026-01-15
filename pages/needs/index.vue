@@ -127,7 +127,11 @@
 </template>
 
 <script setup lang="ts">
-const { isLoading, searchQuery, needs, filteredNeeds, loadMore } = useNeeds()
+import { useNeeds } from '~/composables/useNeeds'
+import { useAuth } from '~/composables/useAuth'
+import { toast } from '~/composables/useGlobalToast'
+
+const { needs, filteredNeeds, searchQuery, isLoading, loadMore } = useNeeds()
 const { isLoggedIn, user, isVip } = useAuth()
 const router = useRouter()
 
@@ -135,22 +139,13 @@ const router = useRouter()
 const handleCreateNeed = () => {
   if (!isLoggedIn.value) {
     // 未登录，跳转到登录页
-    alert('请先登录')
+    toast.warning('请先登录')
     router.push('/login')
     return
   }
 
-  // 检查会员权限（假设免费用户每天只能发布1个需求）
-  // 这里只是示例，实际应该检查用户今天的发布数量
-  if (user?.membership.level === 'free') {
-    alert('免费用户每日只能发布1个需求，升级会员可发布更多')
-    router.push('/vip')
-    return
-  }
-
-  // 已登录且有权限，跳转到发布页面
-  // router.push('/needs/create')
-  alert('发布需求功能开发中...')
+  // 已登录，跳转到发布页面
+  router.push('/needs/create')
 }
 
 // 视图类型

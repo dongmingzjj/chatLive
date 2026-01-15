@@ -98,6 +98,7 @@
 
 <script setup lang="ts">
 import type { LoginRequest } from '~/types/user'
+import { toast } from '~/composables/useGlobalToast'
 
 interface LoginForm {
   phone: string
@@ -126,11 +127,11 @@ const validatePhone = (phone: string): boolean => {
 // 验证表单
 const validateForm = (): boolean => {
   if (!validatePhone(form.value.phone)) {
-    alert('请输入有效的手机号码')
+    toast.warning('请输入有效的手机号码')
     return false
   }
   if (!form.value.code || form.value.code.length !== 6) {
-    alert('请输入6位验证码')
+    toast.warning('请输入6位验证码')
     return false
   }
   return true
@@ -156,10 +157,10 @@ const sendCode = async () => {
       }
     }, 1000)
 
-    alert('验证码已发送')
+    toast.success('验证码已发送')
   } catch (error) {
     console.error('发送验证码失败:', error)
-    alert('发送验证码失败，请重试')
+    toast.error('发送验证码失败，请重试')
   } finally {
     isSendingCode.value = false
   }

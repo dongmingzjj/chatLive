@@ -1,10 +1,10 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-moon-white to-white dark:from-dark-primary dark:to-dark-bg transition-colors duration-500">
+  <div class="min-h-screen bg-moon-white dark:bg-dark-primary transition-colors duration-500">
     <LayoutHeader />
 
-    <main class="container mx-auto px-4 py-8">
+    <main class="container mx-auto px-4">
       <!-- Hero Section -->
-      <section class="text-center py-16 md:py-24">
+      <section class="text-center pt-16 pb-16 md:pb-24">
         <AnimateOnMount>
           <h1 class="text-4xl md:text-6xl font-bold text-gray-800 dark:text-white mb-6">
             让沟通更精准

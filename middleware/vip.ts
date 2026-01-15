@@ -10,8 +10,6 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
   // 如果访问需要VIP的页面但不是VIP，重定向到会员中心
   if (vipRoutes.includes(to.path) && isLoggedIn.value && !isVip.value) {
-    // 显示提示
-    alert('此功能需要VIP会员权限')
     return navigateTo('/vip')
   }
 

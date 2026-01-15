@@ -163,6 +163,7 @@
 
 <script setup lang="ts">
 import type { RegisterRequest } from '~/types/user'
+import { toast } from '~/composables/useGlobalToast'
 
 interface RegisterForm {
   phone: string
@@ -208,27 +209,27 @@ const validatePassword = (password: string): boolean => {
 // 验证表单
 const validateForm = (): boolean => {
   if (!validatePhone(form.value.phone)) {
-    alert('请输入有效的手机号码')
+    toast.warning('请输入有效的手机号码')
     return false
   }
   if (!form.value.code || form.value.code.length !== 6) {
-    alert('请输入6位验证码')
+    toast.warning('请输入6位验证码')
     return false
   }
   if (!validateUsername(form.value.username)) {
-    alert('用户名必须是2-20个字符，支持中英文、数字')
+    toast.warning('用户名必须是2-20个字符，支持中英文、数字')
     return false
   }
   if (!validatePassword(form.value.password)) {
-    alert('密码至少6位，必须包含字母和数字')
+    toast.warning('密码至少6位，必须包含字母和数字')
     return false
   }
   if (form.value.password !== form.value.confirmPassword) {
-    alert('两次输入的密码不一致')
+    toast.warning('两次输入的密码不一致')
     return false
   }
   if (!form.value.agreed) {
-    alert('请阅读并同意用户协议和隐私政策')
+    toast.warning('请阅读并同意用户协议和隐私政策')
     return false
   }
   return true
@@ -237,7 +238,7 @@ const validateForm = (): boolean => {
 // 发送验证码
 const sendCode = async () => {
   if (!validatePhone(form.value.phone)) {
-    alert('请输入有效的手机号码')
+    toast.warning('请输入有效的手机号码')
     return
   }
 
@@ -254,10 +255,10 @@ const sendCode = async () => {
       }
     }, 1000)
 
-    alert('验证码已发送')
+    toast.success('验证码已发送')
   } catch (error) {
     console.error('发送验证码失败:', error)
-    alert('发送验证码失败，请重试')
+    toast.error('发送验证码失败，请重试')
   } finally {
     isSendingCode.value = false
   }
@@ -276,11 +277,11 @@ const handleRegister = async () => {
     }
 
     await register(registerData)
-    alert('注册成功！')
+    toast.success('注册成功！')
     await router.push('/login')
   } catch (error) {
     console.error('注册失败:', error)
-    alert('注册失败，请重试')
+    toast.error('注册失败，请重试')
   } finally {
     isLoading.value = false
   }

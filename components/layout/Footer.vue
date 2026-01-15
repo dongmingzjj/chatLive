@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-white dark:bg-dark-primary border-t border-gray-200 dark:border-gray-800 transition-colors duration-300">
+  <footer class="bg-moon-white dark:bg-dark-primary border-t border-gray-200 dark:border-gray-800 transition-colors duration-300">
     <div class="container mx-auto px-4 py-8">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
         <!-- Brand -->
